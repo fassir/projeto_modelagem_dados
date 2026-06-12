@@ -1,102 +1,290 @@
-# Projeto Lógico de Banco de Dados - E-commerce
+<div align="center">
 
-## Descrição do Projeto Lógico
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:1F9BD4,50:2E75B6,100:16265F&height=200&section=header&text=Modelagem%20de%20Dados%20—%20E-commerce&fontSize=40&fontColor=ffffff&fontAlignY=38&desc=Banco%20de%20Dados%20Relacional%20com%20Especialização%20PF%2FPJ&descAlignY=58&descSize=18" width="100%"/>
 
-Este projeto apresenta a modelagem lógica de um banco de dados para um cenário de e-commerce, considerando os seguintes pontos:
+[![SQL](https://img.shields.io/badge/SQL-Modelagem%20de%20Dados-003B57?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.mysql.com/)
+[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org/)
+[![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
 
-- **Cliente PJ e PF**: Uma conta pode ser Pessoa Jurídica (PJ) ou Pessoa Física (PF), mas não pode ter as duas informações simultaneamente. A modelagem utiliza especialização/exclusão para garantir esta regra.
-- **Pagamento**: Um cliente pode cadastrar mais de uma forma de pagamento.
-- **Entrega**: Cada entrega possui status e código de rastreio.
-- **Relacionamentos EER**: O modelo contempla relacionamentos complexos, como especialização, generalização e relacionamentos muitos-para-muitos.
+[![SQL](https://img.shields.io/badge/SQL-003B57?style=flat-square&logo=postgresql&logoColor=white)](https://www.mysql.com/)
+[![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org/)
+[![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![ERD](https://img.shields.io/badge/ERD-Modelagem%20Lógica-orange?style=flat-square)](https://github.com/fassir)
+[![Faker](https://img.shields.io/badge/Faker-Dados%20Sintéticos-9C27B0?style=flat-square)](https://faker.readthedocs.io/)
 
-### Principais Entidades e Relacionamentos
+</div>
 
-- **Cliente** (id_cliente, nome, email, tipo_cliente)
-  - **ClientePF** (id_cliente, cpf, data_nascimento)
-  - **ClientePJ** (id_cliente, cnpj, razao_social)
-- **Produto** (id_produto, nome, descricao, preco, id_fornecedor)
-- **Fornecedor** (id_fornecedor, nome, contato)
-- **Vendedor** (id_vendedor, nome, contato)
-- **Estoque** (id_estoque, id_produto, quantidade)
-- **Pedido** (id_pedido, id_cliente, data_pedido, status)
-- **Pagamento** (id_pagamento, id_cliente, tipo_pagamento, detalhes)
-- **Entrega** (id_entrega, id_pedido, status, codigo_rastreio)
-- **PedidoProduto** (id_pedido, id_produto, quantidade, preco_unitario)
+---
 
-### Regras e Constraints
+## 🎯 Sobre o Projeto
 
-- Chaves primárias e estrangeiras definidas conforme o relacionamento entre entidades.
-- Constraints para garantir exclusividade entre ClientePF e ClientePJ.
-- Relacionamentos muitos-para-muitos resolvidos por tabelas associativas (ex: PedidoProduto).
-- Integridade referencial entre produtos, fornecedores, pedidos e clientes.
+Modelagem lógica completa de banco de dados para um sistema de **e-commerce**, com foco em especialização de entidades (PF/PJ mutuamente exclusivos), relacionamentos muitos-para-muitos e constraints de integridade. O projeto percorre todas as etapas: modelagem → DDL → inserção de dados → consultas analíticas.
 
-## Script SQL
+---
 
-O script SQL para criação do esquema do banco de dados está disponível no arquivo `schema.sql`. Ele inclui:
+## 🗂️ Estrutura do Repositório
 
-- Criação das tabelas com suas constraints.
-- Definição de chaves primárias e estrangeiras.
-- Implementação das regras de especialização/exclusão para ClientePF e ClientePJ.
+```
+projeto_modelagem_dados/
+├── schema.sql            # DDL — criação de todas as tabelas e constraints
+├── data.sql              # DML — inserção de dados de exemplo
+├── queries.sql           # Consultas analíticas e relatórios
+├── generate_data.py      # Gerador de dados sintéticos com Faker
+└── README.md
+```
 
-## Inserção de Dados
+---
 
-O arquivo `data.sql` contém exemplos de inserção de dados para testes, incluindo clientes PF e PJ, produtos, fornecedores, pedidos, pagamentos e entregas.
+## 🧩 Diagrama Entidade-Relacionamento
 
-## Geração automática de dados
+```
+                        ┌──────────────┐
+                        │   Cliente    │
+                        └──────┬───────┘
+               ┌───────────────┼───────────────┐
+               ▼               │               ▼
+        ┌──────────┐   (especialização  ┌──────────┐
+        │ClientePF │   mutuamente       │ClientePJ │
+        │ CPF, Nome│   exclusiva)       │ CNPJ, IE │
+        └──────────┘                   └──────────┘
+               │
+               ▼
+          ┌─────────┐       ┌──────────────┐
+          │ Pedido  │──────▶│PedidoProduto │◀──────┐
+          └────┬────┘       └──────────────┘       │
+               │                                   │
+               ▼                              ┌────┴─────┐
+          ┌──────────┐                        │ Produto  │
+          │Pagamento │                        └────┬─────┘
+          └──────────┘                             │
+               │                        ┌──────────┴────────┐
+               ▼                        ▼                   ▼
+          ┌──────────┐          ┌──────────────┐    ┌─────────────┐
+          │ Entrega  │          │  Fornecedor  │    │   Estoque   │
+          └──────────┘          └──────────────┘    └─────────────┘
+                                       │
+                                       ▼
+                                ┌──────────────┐
+                                │   Vendedor   │
+                                └──────────────┘
+```
 
-O arquivo `generate_data.py` gera automaticamente milhares de comandos SQL para popular o banco de dados do projeto e-commerce.
-Ele cria o arquivo `data.sql` com inserções para todas as tabelas principais do modelo lógico.
+---
 
-**Como executar:**
-1. Certifique-se de ter o Python instalado.
-2. Salve o arquivo como `generate_data.py` no diretório do projeto.
-3. Execute no terminal/cmd:
-   ```
-   python generate_data.py
-   ```
-4. O arquivo `data.sql` será gerado no mesmo diretório, pronto para ser importado no banco de dados.
+## 📐 Entidades e Atributos
 
-Não são necessárias bibliotecas externas.
+<details>
+<summary><strong>👤 Cliente (especialização PF/PJ)</strong></summary>
 
-## Exemplos de Queries SQL
+```sql
+-- Entidade pai
+CREATE TABLE Cliente (
+    ClienteID   INT         PRIMARY KEY AUTO_INCREMENT,
+    Email       VARCHAR(100) UNIQUE NOT NULL,
+    Telefone    VARCHAR(20),
+    Endereco    VARCHAR(200),
+    Tipo        ENUM('PF', 'PJ') NOT NULL
+);
 
-O arquivo `queries.sql` apresenta exemplos de consultas SQL utilizando:
+-- Especialização: Pessoa Física
+CREATE TABLE ClientePF (
+    ClienteID   INT         PRIMARY KEY,
+    CPF         CHAR(11)    UNIQUE NOT NULL,
+    Nome        VARCHAR(100) NOT NULL,
+    DataNasc    DATE,
+    FOREIGN KEY (ClienteID) REFERENCES Cliente(ClienteID)
+);
 
-- Recuperações simples com `SELECT`
-- Filtros com `WHERE`
-- Expressões para atributos derivados
-- Ordenação com `ORDER BY`
-- Filtros em grupos com `HAVING`
-- Junções entre tabelas para consultas complexas
+-- Especialização: Pessoa Jurídica
+CREATE TABLE ClientePJ (
+    ClienteID   INT         PRIMARY KEY,
+    CNPJ        CHAR(14)    UNIQUE NOT NULL,
+    RazaoSocial VARCHAR(150) NOT NULL,
+    IE          VARCHAR(20),
+    FOREIGN KEY (ClienteID) REFERENCES Cliente(ClienteID)
+);
+-- Constraint: um cliente NUNCA pode ter registro em ambas as tabelas
+-- Garantido via trigger ou lógica de aplicação
+```
 
-### Exemplos de Perguntas Respondidas pelas Queries
+</details>
 
-- Quantos pedidos foram feitos por cada cliente?
-- Algum vendedor também é fornecedor?
-- Relação de produtos, fornecedores e estoques.
-- Relação de nomes dos fornecedores e nomes dos produtos.
+<details>
+<summary><strong>🛒 Pedido e PedidoProduto (N:N)</strong></summary>
 
-### Exemplos de Respostas com os Dados Gerados
+```sql
+CREATE TABLE Pedido (
+    PedidoID    INT         PRIMARY KEY AUTO_INCREMENT,
+    ClienteID   INT         NOT NULL,
+    DataPedido  DATETIME    DEFAULT CURRENT_TIMESTAMP,
+    Status      ENUM('pendente','aprovado','enviado','entregue','cancelado'),
+    Total       DECIMAL(10,2),
+    FOREIGN KEY (ClienteID) REFERENCES Cliente(ClienteID)
+);
 
-- **Quantos pedidos foram feitos por cada cliente?**
-  - Cada cliente possui 2 pedidos, totalizando 3.000 pedidos para 1.500 clientes PF e 1.000 pedidos para 500 clientes PJ (caso você gere pedidos para PJ também).
-  - Exemplo: ClientePF1 fez 2 pedidos, ClientePF2 fez 2 pedidos, etc.
+-- Tabela associativa (N:N)
+CREATE TABLE PedidoProduto (
+    PedidoID    INT         NOT NULL,
+    ProdutoID   INT         NOT NULL,
+    Quantidade  INT         NOT NULL CHECK (Quantidade > 0),
+    PrecoUnit   DECIMAL(10,2) NOT NULL,
+    PRIMARY KEY (PedidoID, ProdutoID),
+    FOREIGN KEY (PedidoID)  REFERENCES Pedido(PedidoID),
+    FOREIGN KEY (ProdutoID) REFERENCES Produto(ProdutoID)
+);
+```
 
-- **Algum vendedor também é fornecedor?**
-  - Sim, pelo menos o nome "Fornecedor X" aparece tanto em Vendedor quanto em Fornecedor, conforme os dados iniciais e pode ser expandido nos dados gerados.
+</details>
 
-- **Relação de produtos, fornecedores e estoques**
-  - Cada produto está associado a um fornecedor (id_fornecedor alternando entre 1, 2 e 3).
-  - O estoque de cada produto varia de 1 a 100 unidades.
-  - Exemplo: Produto1 pertence ao Fornecedor2 e tem 2 unidades em estoque.
+<details>
+<summary><strong>💳 Pagamento e 🚚 Entrega</strong></summary>
 
-- **Relação de nomes dos fornecedores e nomes dos produtos**
-  - Para cada produto, é possível consultar o nome do fornecedor correspondente.
-  - Exemplo: Produto10 está associado ao Fornecedor1, Produto11 ao Fornecedor2, etc.
+```sql
+CREATE TABLE Pagamento (
+    PagamentoID INT         PRIMARY KEY AUTO_INCREMENT,
+    PedidoID    INT         NOT NULL UNIQUE,
+    Metodo      ENUM('cartao_credito','cartao_debito','pix','boleto'),
+    Status      ENUM('pendente','aprovado','recusado','estornado'),
+    DataPag     DATETIME,
+    Valor       DECIMAL(10,2),
+    FOREIGN KEY (PedidoID) REFERENCES Pedido(PedidoID)
+);
 
-## Diretrizes
+CREATE TABLE Entrega (
+    EntregaID   INT         PRIMARY KEY AUTO_INCREMENT,
+    PedidoID    INT         NOT NULL UNIQUE,
+    Transportadora VARCHAR(100),
+    CodigoRastreio VARCHAR(50),
+    Status      ENUM('aguardando','em_transito','entregue','devolvido'),
+    DataEstimada DATE,
+    DataReal    DATE,
+    FOREIGN KEY (PedidoID) REFERENCES Pedido(PedidoID)
+);
+```
 
-- Não há um número mínimo de queries, mas todos os tópicos acima estão contemplados.
-- As cláusulas podem aparecer em mais de uma query.
-- O projeto está pronto para ser adicionado a um repositório do Github para avaliação.
+</details>
 
+---
+
+## 💡 Tecnologias
+
+<div align="center">
+
+[![My Skills](https://skillicons.dev/icons?i=mysql,python&theme=dark)](https://mysql.com/)
+
+</div>
+
+| Tecnologia | Versão | Uso |
+|------------|--------|-----|
+| MySQL | 8.0 | Banco de dados relacional |
+| SQL (DDL/DML) | — | Schema e inserção de dados |
+| Python | 3.10+ | Geração de dados sintéticos |
+| Faker | 18+ | Dados realistas para testes |
+
+---
+
+## 🔍 Consultas Analíticas (queries.sql)
+
+<details>
+<summary><strong>📊 Exemplos de queries implementadas</strong></summary>
+
+```sql
+-- Clientes PF com mais pedidos
+SELECT pf.Nome, COUNT(p.PedidoID) AS total_pedidos, SUM(p.Total) AS receita_total
+FROM ClientePF pf
+JOIN Cliente c ON c.ClienteID = pf.ClienteID
+JOIN Pedido p ON p.ClienteID = c.ClienteID
+GROUP BY pf.ClienteID
+ORDER BY total_pedidos DESC
+LIMIT 10;
+
+-- Produtos mais vendidos
+SELECT pr.Nome, SUM(pp.Quantidade) AS unidades_vendidas,
+       SUM(pp.Quantidade * pp.PrecoUnit) AS receita
+FROM Produto pr
+JOIN PedidoProduto pp ON pp.ProdutoID = pr.ProdutoID
+JOIN Pedido p ON p.PedidoID = pp.PedidoID
+WHERE p.Status = 'entregue'
+GROUP BY pr.ProdutoID
+ORDER BY unidades_vendidas DESC;
+
+-- Taxa de conversão de pagamentos por método
+SELECT Metodo, 
+       COUNT(*) AS total,
+       SUM(Status = 'aprovado') AS aprovados,
+       ROUND(100 * SUM(Status = 'aprovado') / COUNT(*), 1) AS taxa_aprovacao
+FROM Pagamento
+GROUP BY Metodo;
+```
+
+</details>
+
+---
+
+## 🤖 Gerador de Dados (generate_data.py)
+
+<details>
+<summary><strong>🐍 Como funciona o gerador</strong></summary>
+
+```python
+# Exemplo de uso
+from faker import Faker
+import random, mysql.connector
+
+fake = Faker('pt_BR')
+
+def gerar_cliente_pf():
+    return {
+        'email':    fake.unique.email(),
+        'telefone': fake.phone_number(),
+        'endereco': fake.address(),
+        'tipo':     'PF',
+        'cpf':      fake.unique.cpf(),
+        'nome':     fake.name(),
+        'data_nasc': fake.date_of_birth(minimum_age=18, maximum_age=80)
+    }
+
+# Execução: python generate_data.py --clientes 500 --pedidos 2000
+```
+
+</details>
+
+---
+
+## 🚀 Como Executar
+
+```bash
+# 1. Clone o repositório
+git clone https://github.com/fassir/projeto_modelagem_dados.git
+cd projeto_modelagem_dados
+
+# 2. Execute o schema
+mysql -u root -p < schema.sql
+
+# 3. Insira dados de exemplo
+mysql -u root -p ecommerce_db < data.sql
+
+# 4. Ou gere dados sintéticos
+pip install faker mysql-connector-python
+python generate_data.py
+
+# 5. Execute as queries analíticas
+mysql -u root -p ecommerce_db < queries.sql
+```
+
+---
+
+## 👤 Autor
+
+<div align="center">
+
+**Fabio Piassi**
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/fabio-piassi)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/fassir)
+
+</div>
+
+---
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:16265F,50:2E75B6,100:1F9BD4&height=120&section=footer" width="100%"/>
